@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EduIQ — Student Wellness Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F8F4EF; --bg2:#F2EDE6; --bg3:#EDE6DC;
+  --surface:#FFFFFF; --card:#FFFFFF;
+  --text:#2A2420; --text2:#6B5E52; --text3:#A8998A;
+  --border:#E8DDD2; --border2:#DDD0C4;
+  --amber:#D4780A; --amberLight:#F0A830; --amberDim:rgba(212,120,10,0.1);
+  --sage:#4A7A5A; --sageLight:#6A9A7A; --sageDim:rgba(74,122,90,0.1);
+  --rose:#C4506A; --roseLight:#E07090; --roseDim:rgba(196,80,106,0.1);
+  --sky:#3A7AB0; --skyLight:#5A9AD0; --skyDim:rgba(58,122,176,0.1);
+  --violet:#6A5AB0; --violetLight:#8A7AD0; --violetDim:rgba(106,90,176,0.1);
+  --green:#4ade80; --navy:#0D1828;
+  --shadow:0 1px 3px rgba(42,36,32,0.06),0 1px 2px rgba(42,36,32,0.04);
+  --shadow-md:0 4px 12px rgba(42,36,32,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);}
+
+/* SHIELD MODAL */
+.overlay{position:fixed;inset:0;z-index:1000;background:rgba(13,24,40,0.88);display:flex;align-items:center;justify-content:center;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.modal{background:var(--surface);border-radius:24px;padding:36px;max-width:480px;width:92%;text-align:center;box-shadow:var(--shadow-md);animation:slideUp .4s ease;}
+.modal-shield{font-size:48px;margin-bottom:14px;filter:drop-shadow(0 0 12px rgba(74,122,90,.4));}
+.modal-title{font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--sage);margin-bottom:8px;}
+.modal-desc{font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:20px;}
+.hash-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:24px;}
+.hash-chip{background:var(--sageDim);border:1px solid rgba(74,122,90,.25);border-radius:8px;padding:4px 10px;font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);}
+.hash-chip span{color:var(--text3);font-size:9px;}
+.modal-btn{background:linear-gradient(135deg,var(--sage),var(--sageLight));color:white;border:none;border-radius:12px;padding:13px 32px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 0 20px rgba(74,122,90,.3);transition:all .2s;}
+.modal-btn:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(74,122,90,.5);}
+
+/* APP SHELL */
+.shell{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;background:var(--bg);}
+
+/* HEADER */
+.hdr{flex-shrink:0;padding:14px 18px 12px;background:var(--surface);border-bottom:1px solid var(--border);position:relative;z-index:10;}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--sage),var(--sageLight));display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 14px rgba(74,122,90,.3);}
+.logo-name{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--text);}
+.logo-sub{font-family:'DM Mono',monospace;font-size:8px;color:var(--sage);letter-spacing:.15em;text-transform:uppercase;margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.student-chip{background:var(--amberDim);border:1px solid rgba(212,120,10,.25);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;}
+.student-name{font-size:12px;font-weight:700;color:var(--amber);}
+.student-grade{font-size:10px;color:var(--text3);}
+.shield-on{display:flex;align-items:center;gap:4px;background:var(--sageDim);border:1px solid rgba(74,122,90,.25);border-radius:20px;padding:3px 8px;}
+.shield-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 2s ease-in-out infinite;}
+.shield-text{font-family:'DM Mono',monospace;font-size:8px;color:var(--sage);letter-spacing:.1em;}
+
+/* MODE BAR */
+.mode-bar{display:flex;gap:5px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
+.mode-bar::-webkit-scrollbar{display:none;}
+.mode-btn{flex-shrink:0;padding:7px 14px;border-radius:20px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;border:1px solid transparent;}
+.mode-btn.parent.on{background:linear-gradient(135deg,var(--amber),var(--amberLight));color:white;box-shadow:0 3px 12px rgba(212,120,10,.3);}
+.mode-btn.school.on{background:linear-gradient(135deg,var(--sky),var(--skyLight));color:white;box-shadow:0 3px 12px rgba(58,122,176,.3);}
+.mode-btn.off{background:var(--bg2);color:var(--text3);border-color:var(--border);}
+.mode-btn.off:hover{color:var(--text2);border-color:var(--border2);}
+.mode-btn.shield-mode{background:var(--sageDim);color:var(--sage);border-color:rgba(74,122,90,.3);}
+.mode-btn.shield-mode.on{background:var(--sage);color:white;}
+
+/* WELLNESS RING */
+.ring-section{padding:16px 18px 0;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border);}
+.ring-row{display:flex;align-items:center;gap:16px;margin-bottom:12px;}
+.ring-pos{position:relative;width:80px;height:80px;flex-shrink:0;}
+.ring-svg{transform:rotate(-90deg);}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-num{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;line-height:1;}
+.ring-lbl{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px;}
+.ring-info{flex:1;}
+.ring-title{font-family:'Fraunces',serif;font-size:20px;font-weight:600;margin-bottom:3px;}
+.ring-sub{font-size:11px;color:var(--text2);line-height:1.5;}
+.ring-trend{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;border-radius:20px;}
+.domain-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none;}
+.domain-chips::-webkit-scrollbar{display:none;}
+.domain-chip{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;font-size:10px;font-weight:700;border:1px solid transparent;}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;}
+.scroll::-webkit-scrollbar{display:none;}
+.pad{padding:14px 18px 110px;}
+
+/* SECTION */
+.sec{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.18em;margin:16px 0 8px;}
+.sec:first-child{margin-top:0;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:10px;box-shadow:var(--shadow);}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.card-title{font-size:13px;font-weight:700;color:var(--text);}
+
+/* SIGNAL CARD */
+.signal{border-radius:14px;padding:14px;margin-bottom:9px;border-left:3px solid;}
+.signal.alert{border-color:var(--rose);background:var(--roseDim);}
+.signal.watch{border-color:var(--amber);background:var(--amberDim);}
+.signal.good{border-color:var(--sage);background:var(--sageDim);}
+.signal-hdr{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.signal-icon{font-size:16px;}
+.signal-title{font-size:12px;font-weight:700;}
+.signal-body{font-size:11px;color:var(--text2);line-height:1.65;margin-bottom:8px;}
+.signal-foot{display:flex;align-items:center;justify-content:space-between;}
+.signal-source{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);}
+.signal-conf{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);}
+
+/* BADGE */
+.badge{font-family:'DM Mono',monospace;font-size:8px;font-weight:500;padding:3px 8px;border-radius:8px;display:inline-block;}
+.b-rose{background:var(--roseDim);color:var(--rose);border:1px solid rgba(196,80,106,.25);}
+.b-amber{background:var(--amberDim);color:var(--amber);border:1px solid rgba(212,120,10,.25);}
+.b-sage{background:var(--sageDim);color:var(--sage);border:1px solid rgba(74,122,90,.25);}
+.b-sky{background:var(--skyDim);color:var(--sky);border:1px solid rgba(58,122,176,.25);}
+.b-violet{background:var(--violetDim);color:var(--violet);border:1px solid rgba(106,90,176,.25);}
+
+/* DOMAIN GRID */
+.dom-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.dom-card{border-radius:14px;padding:13px;border:1px solid var(--border);}
+.dom-name{font-size:11px;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.dom-bar{height:5px;background:var(--bg3);border-radius:3px;margin-bottom:5px;overflow:hidden;}
+.dom-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+.dom-score{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;}
+
+/* TIMELINE */
+.tl-item{display:flex;gap:12px;margin-bottom:14px;}
+.tl-col{display:flex;flex-direction:column;align-items:center;}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:2px;}
+.tl-line{width:1px;flex:1;background:var(--border);margin-top:3px;}
+.tl-body{flex:1;padding-bottom:12px;}
+.tl-date{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-bottom:2px;}
+.tl-title{font-size:12px;font-weight:700;margin-bottom:2px;}
+.tl-text{font-size:11px;color:var(--text2);line-height:1.55;}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.stat-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;}
+.stat-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;}
+.stat-lbl{font-size:9px;color:var(--text3);margin-top:3px;line-height:1.3;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:100%;padding:12px 18px 0;min-height:0;}
+.chat-ai-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-shrink:0;}
+.chat-msgs{flex:1;overflow-y:auto;padding-bottom:8px;scrollbar-width:none;min-height:0;}
+.chat-msgs::-webkit-scrollbar{display:none;}
+.bubble{max-width:88%;margin-bottom:12px;}
+.bubble.user{margin-left:auto;}
+.bubble-inner{padding:11px 15px;border-radius:18px;font-size:12px;line-height:1.65;}
+.bubble.ai .bubble-inner{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text);}
+.bubble.user .bubble-inner{background:linear-gradient(135deg,var(--sage),var(--sageLight));color:white;border-bottom-right-radius:4px;font-weight:600;}
+.bubble-meta{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-top:3px;}
+.shield-tag{display:inline-flex;align-items:center;gap:4px;font-family:'DM Mono',monospace;font-size:8px;padding:2px 7px;border-radius:6px;margin-top:4px;background:var(--sageDim);color:var(--sage);border:1px solid rgba(74,122,90,.2);}
+.tdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite;margin:0 1px;}
+.tdot:nth-child(2){animation-delay:.2s;}.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.qprompts{display:flex;gap:7px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.qprompts::-webkit-scrollbar{display:none;}
+.qp{flex-shrink:0;padding:6px 12px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);white-space:nowrap;font-family:'Nunito',sans-serif;}
+.qp:hover{background:var(--sageDim);color:var(--sage);border-color:rgba(74,122,90,.3);}
+.chat-bottom{border-top:1px solid var(--border);padding:10px 0 0;flex-shrink:0;}
+.chat-row{display:flex;gap:9px;}
+.chat-in{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:11px 17px;font-size:12px;color:var(--text);font-family:'Nunito',sans-serif;outline:none;}
+.chat-in:focus{border-color:var(--sage);}
+.chat-in::placeholder{color:var(--text3);}
+.chat-send{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--sage),var(--sageLight));display:flex;align-items:center;justify-content:center;font-size:16px;color:white;flex-shrink:0;box-shadow:0 4px 14px rgba(74,122,90,.3);}
+
+/* SHIELD TAB */
+.shield-hero{background:linear-gradient(135deg,#0D1828,#152840);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px;}
+.hash-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+.hash-row:last-child{border-bottom:none;}
+.hash-in{font-family:'DM Mono',monospace;font-size:11px;color:var(--text);flex:1;}
+.hash-arr{color:var(--sage);font-size:12px;}
+.hash-out{font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);flex:1;word-break:break-all;}
+
+/* SCHOOL CLINICAL */
+.student-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid rgba(232,221,210,.5);}
+.student-row:last-child{border-bottom:none;}
+.stu-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.stu-name{font-size:12px;font-weight:700;color:var(--text);}
+.stu-grade{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);}
+.sbar-row{display:flex;align-items:center;gap:6px;}
+.sbar{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:2px;}
+.sbar-val{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;width:22px;text-align:right;}
+
+/* CONSENT CARD */
+.consent-card{background:linear-gradient(135deg,var(--amberDim),rgba(212,120,10,.05));border:1px solid rgba(212,120,10,.2);border-radius:14px;padding:16px;margin-bottom:12px;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:20;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:7px 0 14px;box-shadow:0 -4px 20px rgba(42,36,32,.08);}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;cursor:pointer;border:none;background:none;color:var(--text3);transition:all .2s;font-family:'Nunito',sans-serif;}
+.bnav-btn.on{color:var(--amber);}
+.bnav-btn.school-nav.on{color:var(--sky);}
+.bnav-btn.shield-nav.on{color:var(--sage);}
+.bnav-icon{font-size:18px;}
+.bnav-lbl{font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+</style>
+</head>
+<body>
+
+<!-- SHIELD MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-shield">🛡️</div>
+    <div class="modal-title">Child Data Protection Active</div>
+    <div class="modal-desc">EduIQ uses Sovereign Shield to protect your child's data. Student names, grades, behavioral notes, and health identifiers are hashed at your device before any AI processing. No raw student data leaves this device.</div>
+    <div class="hash-chips">
+      <div class="hash-chip">Jordan K. <span>ZK:A4F2C891</span></div>
+      <div class="hash-chip">Grade:7 <span>ZK:B7E3D204</span></div>
+      <div class="hash-chip">School:RMS <span>ZK:C1A9F563</span></div>
+      <div class="hash-chip">Counselor notes <span>ZK:D8B2E417</span></div>
+      <div class="hash-chip">Health records <span>ZK:E5C7A028</span></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:20px;line-height:1.7;">Parents control all data sharing. Nothing is shared with school staff without your explicit consent. You can revoke access at any time.</div>
+    <button class="modal-btn" onclick="document.getElementById('overlay').style.display='none'">Enter EduIQ ✓</button>
+  </div>
+</div>
+
+<div class="shell" id="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="logo">
+        <div class="logo-mark">🌱</div>
+        <div>
+          <div class="logo-name">EduIQ</div>
+          <div class="logo-sub">Student Wellness Intelligence</div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div class="student-chip">
+          <span style="font-size:14px">👦</span>
+          <div>
+            <div class="student-name">Jordan K.</div>
+            <div class="student-grade">Grade 7 · Riverside Middle</div>
+          </div>
+        </div>
+        <div class="shield-on">
+          <div class="shield-dot"></div>
+          <span class="shield-text">SHIELD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WELLNESS RING (shown in parent mode for wellness/insights/activity pages) -->
+  <div id="ringSection">
+    <div class="ring-section">
+      <div class="ring-row">
+        <div class="ring-pos">
+          <svg width="80" height="80" viewBox="0 0 80 80" class="ring-svg">
+            <circle cx="40" cy="40" r="33" fill="none" stroke="var(--bg3)" stroke-width="6"/>
+            <circle cx="40" cy="40" r="33" fill="none" stroke="url(#eduG)" stroke-width="6" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="72.6"/>
+            <defs><linearGradient id="eduG" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#D4780A"/><stop offset="100%" stop-color="#4A7A5A"/></linearGradient></defs>
+          </svg>
+          <div class="ring-inner">
+            <div class="ring-num" style="color:var(--amber);">65</div>
+            <div class="ring-lbl">Wellness</div>
+          </div>
+        </div>
+        <div class="ring-info">
+          <div class="ring-title">Needs Attention</div>
+          <div class="ring-sub">3 signals flagged · Last updated today</div>
+          <div class="ring-trend" style="background:var(--amberDim);color:var(--amber);border:1px solid rgba(212,120,10,.2);">▼ -8 pts this month · Review signals</div>
+        </div>
+      </div>
+      <div class="domain-chips">
+        <div class="domain-chip" style="background:var(--roseDim);color:var(--rose);border-color:rgba(196,80,106,.2);">😟 Social -12</div>
+        <div class="domain-chip" style="background:var(--amberDim);color:var(--amber);border-color:rgba(212,120,10,.2);">📚 Academic -8</div>
+        <div class="domain-chip" style="background:var(--sageDim);color:var(--sage);border-color:rgba(74,122,90,.2);">🏠 Home Stable</div>
+        <div class="domain-chip" style="background:var(--skyDim);color:var(--sky);border-color:rgba(58,122,176,.2);">⚕️ Health OK</div>
+        <div class="domain-chip" style="background:var(--violetDim);color:var(--violet);border-color:rgba(106,90,176,.2);">🌍 Community OK</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODE BAR -->
+  <div class="mode-bar">
+    <button class="mode-btn parent on" id="btnParent" onclick="setMode('parent')">👪 Parent View</button>
+    <button class="mode-btn school off" id="btnSchool" onclick="setMode('school')">🏫 School Staff</button>
+    <button class="mode-btn shield-mode off" id="btnShield" onclick="goShield()">🛡 Shield</button>
+  </div>
+
+  <!-- SCROLL -->
+  <div class="scroll"><div id="pageContent"></div></div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav" id="bnav"></div>
+</div>
+
+<script>
+var mode='parent', page='wellness', shieldLogs=[];
+
+async function hash(t){
+  try{var enc=new TextEncoder(),buf=await window.crypto.subtle.digest('SHA-256',enc.encode(t+'EDUIQ-SHIELD-2026'));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').substring(0,16).toUpperCase();}catch(e){return 'SHIELD-ACTIVE';}
+}
+var cachedHash='';
+hash('Jordan K. Grade7 RMS').then(h=>cachedHash=h);
+
+var PARENT_NAV=[
+  {id:'wellness',icon:'🌱',label:'Wellness'},
+  {id:'signals',icon:'⚡',label:'Signals'},
+  {id:'domains',icon:'◎',label:'Domains'},
+  {id:'ai',icon:'💬',label:'AI Chat'},
+  {id:'consent',icon:'🔑',label:'Consent'},
+];
+
+var SCHOOL_NAV=[
+  {id:'panel',icon:'◉',label:'Panel'},
+  {id:'alerts',icon:'⚠️',label:'Alerts'},
+  {id:'timeline',icon:'📋',label:'Timeline'},
+  {id:'resources',icon:'🤝',label:'Resources'},
+  {id:'shield',icon:'🛡',label:'Shield'},
+];
+
+var AI_RESPONSES={
+  'social':'Jordan\'s social domain has dropped 12 points over the past month. EduIQ detected reduced lunch participation, fewer peer interactions in shared spaces, and a note from his homeroom teacher about quieter behavior. This pattern — when combined with the academic dip — can be an early sign of anxiety or social withdrawal. I\'d recommend a gentle one-on-one conversation at home this week asking open questions about friendships and how school feels. Would you like some conversation starters?',
+  'academic':'Jordan\'s academic signal shows a drop in assignment completion — from 94% to 71% over 6 weeks. His grades haven\'t changed significantly yet, but assignment avoidance often precedes grade drops by 4 to 6 weeks. This can be connected to the social signals. Is there a specific class or subject he\'s mentioned feeling stressed about?',
+  'anxious':'The pattern EduIQ is seeing — social withdrawal, reduced engagement, assignment avoidance — does align with common anxiety presentations in middle schoolers. I want to be clear: I\'m not diagnosing anything. But I can help you understand what questions to bring to his pediatrician or school counselor. Would that be helpful?',
+  'counselor':'EduIQ can help you prepare for a conversation with Jordan\'s school counselor. Here\'s what I\'d suggest sharing: the social withdrawal pattern starting around 6 weeks ago, the assignment completion drop, and Jordan\'s own description of how school feels if he\'s shared that. The counselor has the training to assess what this means. Would you like me to draft a message you can send to the school?',
+  'default':'I\'m here to help you understand Jordan\'s wellness signals and figure out next steps. I can explain what the data means, help you prepare for conversations with teachers or counselors, or just help you think through what you\'re seeing at home. What\'s on your mind?',
+};
+
+var chatMsgs=[{role:'ai',text:"Hello! I'm Jordan's EduIQ AI. I can see his wellness signals across home, school, health, and community — all protected by the Shield. I'm noticing a few things worth discussing. What would you like to know?"}];
+
+// ── PARENT PAGES ──────────────────────────────────────────────────────────────
+
+function pgWellness(){
+  return `<div class="pad">
+    <div class="sec">Student Wellness — Jordan K.</div>
+    <div class="stat-grid">
+      <div class="stat-item"><div class="stat-val" style="color:var(--rose)">3</div><div class="stat-lbl">Active Signals</div></div>
+      <div class="stat-item"><div class="stat-val" style="color:var(--amber)">65</div><div class="stat-lbl">Wellness Score</div></div>
+      <div class="stat-item"><div class="stat-val" style="color:var(--sage)">2</div><div class="stat-lbl">Stable Domains</div></div>
+    </div>
+
+    <div class="signal alert">
+      <div class="signal-hdr"><span class="signal-icon">😟</span><span class="signal-title" style="color:var(--rose)">Social Withdrawal — Flagged</span></div>
+      <div class="signal-body">EduIQ has detected reduced peer interaction over the past 6 weeks. Lunch participation down, fewer after-school activity check-ins, homeroom teacher noted quieter behavior. This signal crosses the threshold for parent notification.</div>
+      <div class="signal-foot"><span class="signal-source">Sources: School · Home · Activity</span><span class="signal-conf">Confidence: 91%</span></div>
+    </div>
+
+    <div class="signal watch">
+      <div class="signal-hdr"><span class="signal-icon">📚</span><span class="signal-title" style="color:var(--amber)">Academic Engagement Drop</span></div>
+      <div class="signal-body">Assignment completion dropped from 94% to 71% over 6 weeks. Grades are currently stable but EduIQ flags this pattern as a leading indicator — academic disengagement typically precedes grade drops by 4 to 6 weeks.</div>
+      <div class="signal-foot"><span class="signal-source">Source: School Academic Records</span><span class="signal-conf">Confidence: 88%</span></div>
+    </div>
+
+    <div class="signal watch">
+      <div class="signal-hdr"><span class="signal-icon">😴</span><span class="signal-title" style="color:var(--amber)">Sleep Pattern Change</span></div>
+      <div class="signal-body">Parent activity log shows reported bedtime shifting later by 45 to 60 minutes over the past month. Sleep disruption at this age frequently correlates with anxiety and mood changes.</div>
+      <div class="signal-foot"><span class="signal-source">Source: Home Log</span><span class="signal-conf">Confidence: 79%</span></div>
+    </div>
+
+    <div class="signal good">
+      <div class="signal-hdr"><span class="signal-icon">🏠</span><span class="signal-title" style="color:var(--sage)">Home Environment — Stable</span></div>
+      <div class="signal-body">Family activity and communication patterns are consistent. No signals of household stress detected. Strong home foundation is a protective factor.</div>
+      <div class="signal-foot"><span class="signal-source">Source: Home Log</span><span class="signal-conf">Confidence: 94%</span></div>
+    </div>
+
+    <div class="sec">Recommended Next Steps</div>
+    ${[
+      {ico:'💬',title:'Have a gentle conversation',desc:'Ask open questions about friendships and how school feels — not yes/no questions. EduIQ can suggest conversation starters.',badge:'This Week',bc:'b-amber'},
+      {ico:'👩‍⚕️',title:'Consider counselor check-in',desc:"Jordan's school counselor can do a brief wellness check. EduIQ can draft the message for you.",badge:'This Month',bc:'b-sky'},
+      {ico:'😴',title:'Reset sleep schedule',desc:'Consistent bedtime — even on weekends — helps middle schoolers regulate mood and anxiety.',badge:'Ongoing',bc:'b-sage'},
+    ].map(s=>`
+      <div class="card">
+        <div style="display:flex;align-items:flex-start;gap:10px">
+          <span style="font-size:22px;flex-shrink:0">${s.ico}</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">${s.title}</div>
+            <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:8px">${s.desc}</div>
+            <span class="badge ${s.bc}">${s.badge}</span>
+          </div>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function pgSignals(){
+  return `<div class="pad">
+    <div class="sec">All Signals — Past 30 Days</div>
+    <div style="background:var(--amberDim);border:1px solid rgba(212,120,10,.2);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">⚡</span>
+      <div style="font-size:12px;color:var(--amber);font-weight:700">3 signals crossed the notification threshold this month. Early intervention is most effective now.</div>
+    </div>
+    ${[
+      {ico:'😟',cat:'Social',sig:'Reduced peer interaction — lunch, recess, after school',sev:'alert',src:'School',days:'6 weeks',conf:'91%'},
+      {ico:'📚',cat:'Academic',sig:'Assignment completion dropped from 94% to 71%',sev:'watch',src:'School',days:'6 weeks',conf:'88%'},
+      {ico:'😴',cat:'Health',sig:'Bedtime shifting later by 45-60 min',sev:'watch',src:'Home Log',days:'4 weeks',conf:'79%'},
+      {ico:'🎮',cat:'Activity',sig:'Screen time increased ~90 min/day',sev:'watch',src:'Home Log',days:'5 weeks',conf:'74%'},
+      {ico:'🤝',cat:'Community',sig:'No extracurricular participation this month',sev:'watch',src:'School + Home',days:'4 weeks',conf:'82%'},
+      {ico:'😊',cat:'Home',sig:'Family communication and connection — stable',sev:'good',src:'Home Log',days:'Ongoing',conf:'94%'},
+      {ico:'⚕️',cat:'Health',sig:'No health complaints or nurse visits',sev:'good',src:'School Health',days:'Ongoing',conf:'97%'},
+    ].map(s=>`
+      <div class="signal ${s.sev}">
+        <div class="signal-hdr"><span class="signal-icon">${s.ico}</span><span class="signal-title" style="color:${s.sev==='alert'?'var(--rose)':s.sev==='watch'?'var(--amber)':'var(--sage)'}">${s.cat}: ${s.sig}</span></div>
+        <div class="signal-foot">
+          <span class="signal-source">${s.src} · ${s.days}</span>
+          <span class="signal-conf">AI Conf: ${s.conf}</span>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function pgDomains(){
+  var doms=[
+    {icon:'🤝',name:'Social',score:52,color:'var(--rose)',bg:'var(--roseDim)',desc:'Peer interaction down. Social withdrawal signal active.'},
+    {icon:'📚',name:'Academic',score:68,color:'var(--amber)',bg:'var(--amberDim)',desc:'Assignment completion declining. Grades stable for now.'},
+    {icon:'🏠',name:'Home',score:84,color:'var(--sage)',bg:'var(--sageDim)',desc:'Strong home foundation. No stress signals detected.'},
+    {icon:'⚕️',name:'Health',score:78,color:'var(--sky)',bg:'var(--skyDim)',desc:'No health complaints. Sleep pattern changing.'},
+    {icon:'🌍',name:'Community',score:61,color:'var(--violet)',bg:'var(--violetDim)',desc:'No extracurricular participation this month.'},
+    {icon:'😊',name:'Emotional',score:60,color:'var(--amber)',bg:'var(--amberDim)',desc:'Mood signals show mild withdrawal pattern.'},
+  ];
+  var scoreC=s=>s>=75?'var(--sage)':s>=60?'var(--amber)':'var(--rose)';
+  return `<div class="pad">
+    <div class="sec">Five Domain Wellness Map</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;font-size:12px;color:var(--text2);line-height:1.65">
+      EduIQ monitors Jordan's wellness across five interconnected domains — the same areas that research shows predict mental health outcomes in adolescents. A signal in one domain often reflects stress in another.
+    </div>
+    <div class="dom-grid">
+      ${doms.map(d=>`
+        <div class="dom-card" style="background:${d.bg};border-color:rgba(0,0,0,0.06)">
+          <div class="dom-name" style="color:${d.color}">${d.icon} ${d.name}</div>
+          <div class="dom-bar"><div class="dom-fill" style="width:${d.score}%;background:${d.color}"></div></div>
+          <div class="dom-score" style="color:${scoreC(d.score)}">${d.score}<span style="font-size:10px;color:var(--text3)">/100</span></div>
+          <div style="font-size:10px;color:var(--text2);margin-top:6px;line-height:1.5">${d.desc}</div>
+        </div>`).join('')}
+    </div>
+    <div class="sec">What the Pattern Means</div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">🧩 Cross-Domain Pattern Detected</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.75">Jordan's Social and Academic domains are declining together while Home remains strong. This pattern — <strong>external withdrawal with stable home</strong> — is common in early-stage social anxiety and middle school social stress. The strong home score is a significant protective factor. Early, low-pressure support is most effective at this stage.</div>
+    </div>
+  </div>`;
+}
+
+function pgAI(){
+  var msgs=chatMsgs.map(m=>`
+    <div class="bubble ${m.role}">
+      <div class="bubble-inner">${m.text}</div>
+      <div class="bubble-meta">${m.role==='ai'?'🌱 EduIQ AI':'You'}</div>
+      ${m.role==='ai'?'<div class="shield-tag">🛡 Shield Protected</div>':''}
+    </div>`).join('');
+  var qs=['What do the social signals mean?','Is Jordan anxious?','Should I talk to the counselor?','What can I do at home?','Explain the academic drop'];
+  return `<div style="height:100%;display:flex;flex-direction:column;padding:12px 18px 100px;min-height:0">
+    <div class="chat-ai-hdr">
+      <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--sage),var(--sageLight));display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0">🌱</div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">EduIQ Wellness AI</div>
+        <div style="font-size:9px;color:var(--sage);font-family:'DM Mono',monospace">Parent Mode · Shield Active · Jordan K.</div>
+      </div>
+    </div>
+    <div class="qprompts">${qs.map(q=>`<button class="qp" onclick="sendChat('${q}')">${q}</button>`).join('')}</div>
+    <div class="chat-msgs" id="chatMsgs">${msgs}</div>
+    <div class="chat-bottom">
+      <div class="chat-row">
+        <input class="chat-in" id="chatIn" placeholder="Ask about Jordan's wellness signals..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="chat-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pgConsent(){
+  var items=[
+    {icon:'🏫',title:'School Academic Records',desc:'Assignment completion, attendance, grade trends — no individual assignments or test scores',shared:true,color:'var(--sky)'},
+    {icon:'👩‍🏫',title:'Teacher Wellness Notes',desc:'Behavioral observations submitted by teachers — reviewed by parents before EduIQ uses them',shared:true,color:'var(--sky)'},
+    {icon:'😊',title:'School Counselor Notes',desc:'Counselor observations — shared only with explicit consent per session',shared:false,color:'var(--amber)'},
+    {icon:'🏠',title:'Home Activity Log',desc:"Parent-entered observations about Jordan's home behaviors, mood, and sleep",shared:true,color:'var(--sage)'},
+    {icon:'⚕️',title:'Health Records',desc:'School nurse visits and health complaints — no medical records without provider consent',shared:true,color:'var(--sky)'},
+    {icon:'🌍',title:'Community Activity',desc:'Extracurricular participation and community program check-ins',shared:true,color:'var(--violet)'},
+  ];
+  return `<div class="pad">
+    <div class="sec">Your Data Consent Dashboard</div>
+    <div class="consent-card">
+      <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px">👪 You Are in Control</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.7">EduIQ never shares Jordan's data without your explicit consent. You can turn off any data source at any time. The AI only sees what you allow it to see.</div>
+    </div>
+    ${items.map(item=>`
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:10px;background:${item.color}18;border:1px solid ${item.color}30;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${item.icon}</div>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:700;color:var(--text)">${item.title}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px;line-height:1.5">${item.desc}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            <span class="badge ${item.shared?'b-sage':'b-amber'}">${item.shared?'Active':'Paused'}</span>
+          </div>
+        </div>
+      </div>`).join('')}
+    <div style="padding:12px 14px;background:var(--sageDim);border:1px solid rgba(74,122,90,.2);border-radius:12px;margin-top:8px;font-size:11px;color:var(--text2);line-height:1.65">
+      🔒 All active data sources are hashed by Sovereign Shield before AI processing. The AI never receives Jordan's name, student ID, or direct identifiers in plain text.
+    </div>
+  </div>`;
+}
+
+// ── SCHOOL PAGES ──────────────────────────────────────────────────────────────
+
+var STUDENTS=[
+  {n:'Jordan K.',grade:'7th',av:'JK',ab:'rgba(212,120,10,.15)',ac:'var(--amber)',ws:65,risk:'watch',signals:3},
+  {n:'Amara T.',grade:'7th',av:'AT',ab:'rgba(196,80,106,.15)',ac:'var(--rose)',ws:48,risk:'alert',signals:4},
+  {n:'Marcus L.',grade:'8th',av:'ML',ab:'rgba(74,122,90,.15)',ac:'var(--sage)',ws:82,risk:'good',signals:0},
+  {n:'Sofia R.',grade:'6th',av:'SR',ab:'rgba(58,122,176,.15)',ac:'var(--sky)',ws:71,risk:'watch',signals:2},
+  {n:'Devon M.',grade:'7th',av:'DM',ab:'rgba(212,120,10,.15)',ac:'var(--amber)',ws:60,risk:'watch',signals:3},
+  {n:'Priya N.',grade:'8th',av:'PN',ab:'rgba(74,122,90,.15)',ac:'var(--sage)',ws:88,risk:'good',signals:0},
+  {n:'Caleb W.',grade:'6th',av:'CW',ab:'rgba(196,80,106,.15)',ac:'var(--rose)',ws:42,risk:'alert',signals:5},
+  {n:'Lily H.',grade:'7th',av:'LH',ab:'rgba(106,90,176,.15)',ac:'var(--violet)',ws:74,risk:'good',signals:1},
+];
+
+function pgPanel(){
+  var rc=r=>r==='alert'?'b-rose':r==='watch'?'b-amber':'b-sage';
+  var sc=s=>s>=75?'var(--sage)':s>=60?'var(--amber)':'var(--rose)';
+  return `<div class="pad">
+    <div class="sec">Student Wellness Panel — Riverside Middle</div>
+    <div class="stat-grid">
+      <div class="stat-item"><div class="stat-val" style="color:var(--rose)">${STUDENTS.filter(s=>s.risk==='alert').length}</div><div class="stat-lbl">Alert</div></div>
+      <div class="stat-item"><div class="stat-val" style="color:var(--amber)">${STUDENTS.filter(s=>s.risk==='watch').length}</div><div class="stat-lbl">Watch</div></div>
+      <div class="stat-item"><div class="stat-val" style="color:var(--sage)">${STUDENTS.filter(s=>s.risk==='good').length}</div><div class="stat-lbl">Stable</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);letter-spacing:1px">Student</th>
+          <th style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);letter-spacing:1px">Status</th>
+          <th style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);letter-spacing:1px">Wellness</th>
+          <th style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);letter-spacing:1px">Signals</th>
+        </tr></thead>
+        <tbody>
+          ${STUDENTS.map((s,i)=>`
+            <tr style="border-bottom:${i<STUDENTS.length-1?'1px solid rgba(232,221,210,.5)':'none'}">
+              <td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:8px"><div class="stu-av" style="background:${s.ab};color:${s.ac}">${s.av}</div><div><div class="stu-name">${s.n}</div><div class="stu-grade">${s.grade}</div></div></div></td>
+              <td style="padding:10px 12px"><span class="badge ${rc(s.risk)}">${s.risk}</span></td>
+              <td style="padding:10px 12px"><div class="sbar-row"><div class="sbar"><div class="sbar-fill" style="width:${s.ws}%;background:${sc(s.ws)}"></div></div><span class="sbar-val" style="color:${sc(s.ws)}">${s.ws}</span></div></td>
+              <td style="padding:10px 12px"><span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:${s.signals>2?'var(--rose)':s.signals>0?'var(--amber)':'var(--sage)'}">${s.signals}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="padding:10px 14px;background:var(--skyDim);border:1px solid rgba(58,122,176,.2);border-radius:12px;margin-top:8px;font-size:11px;color:var(--text2);line-height:1.65">
+      🔒 All student data is hashed by Sovereign Shield. You see anonymized wellness signals. No raw student identifiers, medical records, or family data are transmitted to this view without parent consent.
+    </div>
+  </div>`;
+}
+
+function pgAlerts(){
+  return `<div class="pad">
+    <div class="sec">Active Alerts — School Staff View</div>
+    <div style="background:var(--roseDim);border:1px solid rgba(196,80,106,.2);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:16px">⚠️</span>
+      <span style="font-size:12px;color:var(--rose);font-weight:700">2 students at alert level — parent notification sent. Counselor follow-up recommended.</span>
+    </div>
+    ${[
+      {n:'Amara T.',grade:'7th',ico:'😟',signal:'Sustained social withdrawal — 8 weeks. Academic decline. Nurse visit for headaches x3 this month.',priority:'Counselor contact today',bc:'b-rose',pc:'var(--rose)'},
+      {n:'Caleb W.',grade:'6th',ico:'📉',signal:'Assignment completion at 42%. Behavioral changes noted by 3 teachers. Increased isolation at lunch.',priority:'Parent meeting recommended',bc:'b-rose',pc:'var(--rose)'},
+      {n:'Jordan K.',grade:'7th',ico:'⚡',signal:'Social withdrawal and academic disengagement — 6 weeks. Parent notified. Monitoring active.',priority:'Check in this week',bc:'b-amber',pc:'var(--amber)'},
+      {n:'Devon M.',grade:'7th',ico:'😔',signal:'Mood changes noted. Reduced participation in class discussions. Sleep issues reported by parent.',priority:'Wellness check-in',bc:'b-amber',pc:'var(--amber)'},
+    ].map(a=>`
+      <div class="card" style="border-left:3px solid ${a.pc}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:18px">${a.ico}</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text)">${a.n}</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)">${a.grade}</div></div>
+          </div>
+          <span class="badge ${a.bc}">${a.priority}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65">${a.signal}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function pgTimeline(){
+  var events=[
+    {dot:'var(--rose)',date:'Today',title:'Social Withdrawal Alert — Jordan K.',text:'EduIQ flagged 6-week sustained social withdrawal crossing alert threshold. Parent notified via app.'},
+    {dot:'var(--rose)',date:'Today',title:'Multi-Signal Alert — Caleb W.',text:'5 concurrent signals detected. Assignment completion at 42%. Counselor automatically notified per school protocol.'},
+    {dot:'var(--amber)',date:'Yesterday',title:'Academic Dip — Devon M.',text:'Assignment completion dropped to 68%. Parent notification sent. Counselor check-in scheduled.'},
+    {dot:'var(--sage)',date:'Apr 20',title:'Amara T. — Parent Meeting Complete',text:'Parent reviewed signals. Agreed to counselor referral. EduIQ will track response over next 30 days.'},
+    {dot:'var(--sky)',date:'Apr 18',title:'Sofia R. — Signal Resolved',text:'Social withdrawal signal from March resolved. Academic re-engagement confirmed. Score improved to 71.'},
+    {dot:'var(--sage)',date:'Apr 15',title:'Weekly Wellness Summary Sent',text:'All parent-consented notifications sent. 3 stable, 3 watching, 2 alert.'},
+  ];
+  return `<div class="pad">
+    <div class="sec">School Wellness Timeline</div>
+    ${events.map((t,i)=>`
+      <div class="tl-item">
+        <div class="tl-col">
+          <div class="tl-dot" style="background:${t.dot}"></div>
+          ${i<events.length-1?'<div class="tl-line"></div>':''}
+        </div>
+        <div class="tl-body">
+          <div class="tl-date">${t.date}</div>
+          <div class="tl-title">${t.title}</div>
+          <div class="tl-text">${t.text}</div>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function pgResources(){
+  return `<div class="pad">
+    <div class="sec">Student Support Resources</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:16px">EduIQ surfaces these resources based on the signals detected in your student panel. All referrals require parent consent before sharing with families.</div>
+    ${[
+      {ico:'🧠',title:'School Counselor Referral',desc:'For students with sustained signals across 2+ domains. Most effective when initiated within the first 4 weeks of signal detection.',badge:'Recommended: Amara, Caleb, Jordan',bc:'b-rose'},
+      {ico:'👨‍👩‍👧',title:'Parent Engagement Meeting',desc:'For alert-level students — a structured conversation with parents using EduIQ signal data as a shared starting point.',badge:'Scheduled: Amara T.',bc:'b-amber'},
+      {ico:'🤝',title:'Peer Connection Program',desc:'Structured peer mentorship for students showing social withdrawal. Most effective for middle schoolers 6th to 8th grade.',badge:'Applicable: Jordan, Devon',bc:'b-sky'},
+      {ico:'⚕️',title:'Pediatrician Referral',desc:"For sleep disruption or health signals persisting over 4 weeks. EduIQ can generate a signal summary for the family's provider.",badge:'Consider: Jordan K.',bc:'b-violet'},
+      {ico:'📱',title:'988 Suicide and Crisis Lifeline',desc:'If any student expresses thoughts of self-harm. Available 24/7. Text or call 988.',badge:'Always Available',bc:'b-sage'},
+    ].map(r=>`
+      <div class="card">
+        <div style="display:flex;align-items:flex-start;gap:10px">
+          <span style="font-size:22px;flex-shrink:0">${r.ico}</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">${r.title}</div>
+            <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:8px">${r.desc}</div>
+            <span class="badge ${r.bc}">${r.badge}</span>
+          </div>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function pgShield(){
+  return `<div class="pad">
+    <div class="shield-hero">
+      <div style="font-size:44px;margin-bottom:10px;filter:drop-shadow(0 0 12px rgba(74,122,90,.5))">🛡️</div>
+      <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:#4ade80;margin-bottom:6px;letter-spacing:.08em">SOVEREIGN SHIELD ACTIVE</div>
+      <div style="font-size:12px;color:#7a9bbf;line-height:1.7">Every student identifier is hashed at this device before any AI processing. No student names, grades, or behavioral data leave this device unprotected. Parent consent governs all data sharing.</div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:12px">Live Hash — Jordan K. Session</div>
+    <div class="card" style="margin-bottom:12px">
+      ${[
+        ['Student Name','Jordan K.',`ZK:${cachedHash.substring(0,8)}`],
+        ['Grade / School','Grade 7 · RMS',`ZK:${cachedHash.substring(8,16)}`],
+        ['Behavioral Notes','Teacher observations','ZK:D8B2E417'],
+        ['Academic Data','Assignment records','ZK:C1A9F563'],
+        ['Parent Log','Home activity entries','ZK:A4F2C891'],
+      ].map(([label,original,h],i)=>`
+        <div class="hash-row">
+          <div style="flex:1"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-bottom:1px">${label}</div><div style="font-size:11px;color:var(--text)">${original}</div></div>
+          <div class="hash-arr">⬡</div>
+          <div class="hash-out">${h}</div>
+          <span class="badge b-sage">Protected</span>
+        </div>`).join('')}
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px">Compliance</div>
+    <div class="card">
+      ${[
+        ['FERPA Alignment','Student data protected','var(--sage)'],
+        ['Parent Consent','Required for all sharing','var(--sage)'],
+        ['COPPA Compliance','Under-13 data protection','var(--sage)'],
+        ['PHI Transmission','Zero raw data sent','var(--sage)'],
+        ['Data Residency','School-controlled','var(--sky)'],
+        ['Shield Version','Sovereign Shield v2.0','var(--violet)'],
+      ].map(([k,v,c],i)=>`
+        <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:${i<5?'1px solid var(--border)':'none'}">
+          <span style="font-size:11px;color:var(--text2)">${k}</span>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:${c}">${v}</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function renderNav(){
+  var nav=mode==='parent'?PARENT_NAV:SCHOOL_NAV;
+  document.getElementById('bnav').innerHTML=nav.map(n=>`
+    <button class="bnav-btn ${n.id==='shield'?'shield-nav':''} ${mode==='school'?'school-nav':''} ${page===n.id?'on':''}" onclick="setPage('${n.id}')">
+      <span class="bnav-icon">${n.icon}</span>
+      <span class="bnav-lbl">${n.label}</span>
+    </button>`).join('');
+}
+
+function renderRing(){
+  var showRing=mode==='parent'&&['wellness','signals','domains'].includes(page);
+  document.getElementById('ringSection').style.display=showRing?'':'none';
+}
+
+function renderPage(){
+  var el=document.getElementById('pageContent');
+  var h='';
+  if(mode==='parent'){
+    if(page==='wellness') h=pgWellness();
+    else if(page==='signals') h=pgSignals();
+    else if(page==='domains') h=pgDomains();
+    else if(page==='ai') h=pgAI();
+    else if(page==='consent') h=pgConsent();
+  } else {
+    if(page==='panel') h=pgPanel();
+    else if(page==='alerts') h=pgAlerts();
+    else if(page==='timeline') h=pgTimeline();
+    else if(page==='resources') h=pgResources();
+    else if(page==='shield') h=pgShield();
+  }
+  el.innerHTML=h;
+  if(page==='ai') setTimeout(function(){var c=document.getElementById('chatMsgs');if(c)c.scrollTop=c.scrollHeight;},100);
+}
+
+function setMode(m){
+  mode=m;
+  page=m==='parent'?'wellness':'panel';
+  document.getElementById('btnParent').className='mode-btn parent '+(m==='parent'?'on':'off');
+  document.getElementById('btnSchool').className='mode-btn school '+(m==='school'?'on':'off');
+  document.getElementById('btnShield').className='mode-btn shield-mode off';
+  renderNav();renderPage();renderRing();
+}
+
+function setPage(p){
+  page=p;renderNav();renderPage();renderRing();
+}
+
+function goShield(){
+  mode='school';page='shield';
+  document.getElementById('btnParent').className='mode-btn parent off';
+  document.getElementById('btnSchool').className='mode-btn school off';
+  document.getElementById('btnShield').className='mode-btn shield-mode on';
+  renderNav();renderPage();renderRing();
+}
+
+// ── CHAT ──────────────────────────────────────────────────────────────────────
+function sendChat(text){
+  var inp=document.getElementById('chatIn');
+  var msg=(text||(inp&&inp.value)||'').trim();
+  if(!msg) return;
+  if(inp) inp.value='';
+  chatMsgs.push({role:'user',text:msg});
+  shieldLogs.push({ts:new Date().toISOString(),q:msg});
+  chatMsgs.push({role:'ai',text:'<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>'});
+  renderPage();
+  setTimeout(function(){
+    var key=msg.toLowerCase();
+    var reply=null;
+    if(key.includes('social'))reply=AI_RESPONSES['social'];
+    else if(key.includes('academ')||key.includes('school'))reply=AI_RESPONSES['academic'];
+    else if(key.includes('anxi')||key.includes('worried')||key.includes('stress'))reply=AI_RESPONSES['anxious'];
+    else if(key.includes('counselor')||key.includes('help'))reply=AI_RESPONSES['counselor'];
+    else reply=AI_RESPONSES['default'];
+    chatMsgs[chatMsgs.length-1]={role:'ai',text:reply};
+    renderPage();
+    setTimeout(function(){var c=document.getElementById('chatMsgs');if(c)c.scrollTop=c.scrollHeight;},100);
+  },1200);
+}
+
+renderNav();renderPage();
+</script>
+</body>
+</html>
